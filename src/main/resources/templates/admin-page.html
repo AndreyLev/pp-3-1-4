@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base-layout :: layout(~{::title}, ~{::main-content})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin panel</title>
+</head>
+<body>
+
+
+<th:block th:fragment="main-content">
+    <!-- Main Content -->
+    <div class="col-md-10 main-content">
+        <h1 class="mb-4">Admin panel</h1>
+
+        <!-- Bootstrap Tabs Navigation -->
+        <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="users-tab" data-bs-toggle="tab"
+                        data-bs-target="#users-table" type="button" role="tab">
+                    Users table
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="new-user-tab" data-bs-toggle="tab"
+                        data-bs-target="#new-user-form-container" type="button" role="tab">
+                    New User
+                </button>
+            </li>
+        </ul>
+
+        <!-- Bootstrap Tabs Content -->
+        <div class="tab-content" id="adminTabsContent">
+
+            <!-- Tab 1: Users Table -->
+            <div class="tab-pane fade show active" id="users-table" role="tabpanel">
+                <div class="table-container">
+                    <h5 class="mb-3">All users</h5>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Age</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+                        </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: New User Form -->
+            <div class="tab-pane fade" id="new-user-form-container" role="tabpanel">
+                <div class="form-container">
+                    <h5 class="mb-4">Add new user</h5>
+                    <div class="centered-form">
+                        <form id="add-user-form">
+                            <div class="mb-3">
+                                <label class="form-label">First name</label>
+                                <input type="text" id="firstName" name="firstName" class="form-control form-control" value="111">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Last name</label>
+                                <input type="text" id="lastName" name="lastName" class="form-control form-control" value="111">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Age</label>
+                                <input type="number" id="age" name="age" class="form-control" value="27">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" id="email" name="email" class="form-control form-control" value="111@mail.ru">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" id="password" name="password" class="form-control" value="12345678">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Role</label>
+                                <select name="roles" id="roles" class="form-select" size="2" multiple>
+                                    <option>ADMIN</option>
+                                    <option selected>USER</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-add">Add new user</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Разметка модального окна для редактирования пользователя -->
+        <div class="modal fade" id="edit-user-modal" tabindex="-1" aria-labelledby="userEditModal" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Шапка окна -->
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit user</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Тело окна (контент) -->
+                    <div class="modal-body">
+                        <div class="form-container">
+                            <div class="centered-form">
+                                <form id="edit-user-form">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID</label>
+                                        <input type="text" name="id" class="form-control form-control" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">First name</label>
+                                        <input type="text" name="name" class="form-control form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Last name</label>
+                                        <input type="text" name="lastName" class="form-control form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Age</label>
+                                        <input type="number" name="age" class="form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" name="password" class="form-control">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Role</label>
+                                        <select name="roles" class="form-select" size="2" multiple>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Подвал окна (кнопки) -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-secondary btn-edit" id="confirm-edit-user-btn">Edit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Разметка модального окна для подтверждения удаления пользователя -->
+        <div class="modal fade" id="confirm-delete-user-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Шапка окна -->
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Delete user confirmation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Тело окна (контент) -->
+                    <div class="modal-body">
+                        <div class="form-container">
+                            <div class="centered-form">
+                                <form id="confirm-remove-user-form">
+                                    <div class="mb-3">
+                                        <label class="form-label">First name</label>
+                                        <input type="text" name="firstName" class="form-control form-control" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Last name</label>
+                                        <input type="text" name="lastName" class="form-control form-control" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Age</label>
+                                        <input type="text" name="age" class="form-control" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control form-control" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Role</label>
+                                        <select name="roles" class="form-select" size="2" multiple disabled>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Подвал окна (кнопки) -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-secondary btn-delete" id="confirm-delete-user-btn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        const editUserForm = document.getElementById('edit-user-form')
+        const confirmEditUserBtn = document.getElementById('confirm-edit-user-btn')
+        const editUserModalElement = document.getElementById('edit-user-modal')
+        const editUserModal = new bootstrap.Modal(editUserModalElement)
+
+        /*
+        Получение пользователей
+         */
+
+        async function getUsers() {
+            try {
+                const response = await fetch('api/admin/users');
+                if (!response.ok) {
+                    const errorMsg = 'Ошибка при получении пользователей';
+                    alert(errorMsg)
+                    throw new Error(errorMsg);
+                }
+
+                const data = await response.json();
+                const tbody = document.getElementById('users-table-body')
+                data.forEach(user => {
+                    const roles = user.roles.join(' ');
+                    tbody.innerHTML +=
+                        `<tr>
+                            <td>${user.id}</td>
+                            <td>${user.name}</td>
+                            <td>${user.lastName}</td>
+                            <td>${user.age}</td>
+                            <td>${user.email}</td>
+                            <td>${roles}</td>
+                            <td><button class="btn btn-sm btn-edit">Edit</button></td>
+                            <td><button class="btn btn-sm btn-delete" data-bs-toggle="modal">Delete</button></td>
+                       </tr>`;
+                });
+
+            } catch (error) {
+                console.log(error);
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", async (event) => {
+            await getUsers();
+        });
+
+        /*
+        Добавление пользователя
+         */
+
+        const addUserContainer = document.getElementById('new-user-form-container');
+        const addUserForm = document.getElementById('add-user-form')
+        const usersTabBtn = document.getElementById('users-tab')
+        const newUserTabBtn = document.getElementById('new-user-tab')
+        const usersTable = document.getElementById('users-table')
+        const newUserFormContainer = document.getElementById('new-user-form-container')
+
+        function getAddUserFormData() {
+            formData = new FormData(addUserForm);
+            userData = Object.fromEntries(formData);
+            userData['roles'] = []
+            formData.forEach((value,key,form) => {
+                if (key == 'roles') {
+                    userData['roles'].push(value);
+                }
+            })
+            console.log(userData)
+            return userData;
+        }
+
+        addUserContainer.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+             try {
+                 const userData = getAddUserFormData();
+                 const response = await fetch('/api/admin/user', {
+                     method: 'POST',
+                     headers: {
+                         'Content-Type': 'application/json'
+                     },
+                     body: JSON.stringify(userData)
+                 })
+
+                 if (!response.ok) {
+                     const msg = 'Ошибка при добавлении пользователя';
+                     console.error(msg);
+                     throw new Error(msg);
+                 }
+
+                 const user = await response.json();
+                 const tbody = document.getElementById('users-table-body')
+                 tbody.innerHTML += "<tr>"
+                 const roles = user.roles.join(' ');
+                 tbody.innerHTML +=
+                     ` <tr>
+                            <td>${user.id}</td>
+                            <td>${user.name}</td>
+                            <td>${user.lastName}</td>
+                            <td>${user.age}</td>
+                            <td>${user.email}</td>
+                            <td>${roles}</td>
+                            <td><button class="btn btn-sm btn-edit">Edit</button></td>
+                            <td><button class="btn btn-sm btn-delete" data-bs-toggle="modal">Delete</button></td>
+                        </tr>`;
+
+                         newUserTabBtn.classList.remove('active')
+                         newUserTabBtn.setAttribute('aria-selected', 'false')
+                         usersTabBtn.classList.add('active')
+                         usersTabBtn.setAttribute('aria-selected', 'true')
+                         newUserFormContainer.classList.remove('active', 'show')
+                         usersTable.classList.add('active', 'show')
+
+             } catch (error) {
+                 console.log(error);
+             }
+        });
+
+        /*
+        Удаление и редактирование пользователя
+         */
+
+        const confirmDeleteUserForm = document.getElementById('confirm-remove-user-form')
+        const confirmDeleteUserBtn = document.getElementById('confirm-delete-user-btn')
+        const confirmDeleteUserModalElement = document.getElementById('confirm-delete-user-modal')
+        const confirmDeleteUserModal = new bootstrap.Modal(confirmDeleteUserModalElement)
+
+        function showAndFillConfirmDeleteForm(btn) {
+            const tr = btn.closest('tr');
+            const userId = tr.firstElementChild.textContent;
+            confirmDeleteUserForm.setAttribute("userId", userId)
+            const firstName = tr.children[1].textContent;
+            const lastName = tr.children[2].textContent;
+            const age = tr.children[3].textContent;
+            const email = tr.children[4].textContent;
+            const roles = tr.children[5].textContent.split(" ");
+
+            confirmDeleteUserForm.querySelector('[name="firstName"]').value = firstName;
+            confirmDeleteUserForm.querySelector('[name="lastName"]').value = lastName;
+            confirmDeleteUserForm.querySelector('[name="age"]').value = age;
+            confirmDeleteUserForm.querySelector('[name="email"]').value = email;
+            confirmDeleteUserForm.querySelector('[name="roles"]').replaceChildren();
+            roles.forEach(role => {
+                const newOption = document.createElement('option');
+                newOption.textContent = role;
+                confirmDeleteUserForm.querySelector('[name="roles"]').appendChild(newOption);
+            });
+            confirmDeleteUserModal.show();
+        }
+
+        usersTable.addEventListener('click', async (event) => {
+
+            if (event.target.matches('.btn-delete')) {
+                showAndFillConfirmDeleteForm(event.target);
+            }
+            else if (event.target.matches('.btn-edit')) {
+
+            }
+        });
+
+        confirmDeleteUserModalElement.addEventListener('hidden.bs.modal', function(event) {
+            confirmDeleteUserForm.reset();
+            console.log("Форма должна быть очищена")
+        });
+
+        async function removeUser(userId) {
+            try {
+
+                const formData = new FormData();
+                formData.append('id', userId.trim());
+
+                const response = await fetch('/api/admin/user', {
+                    method: 'DELETE',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    alert("Ошибка! Пользователь не удален")
+                    throw new Error('Ошибка при удалении')
+                }
+
+                const rows = usersTable.querySelector('tbody').querySelectorAll("tr");
+                for (const row of rows) {
+                    const firstTd = row.cells[0];
+                    if (firstTd.textContent.trim() === String(userId)) {
+                        row.remove();
+                        break;
+                    }
+                }
+
+                usersTabBtn.classList.remove('show')
+                usersTabBtn.classList.add('show')
+
+            } catch (error) {
+                console.log(error)
+            }
+        }
+
+        confirmDeleteUserBtn.addEventListener('click', async (event) => {
+            const userId = confirmDeleteUserForm.getAttribute('userId');
+            await removeUser(userId);
+            confirmDeleteUserModal.hide();
+        })
+
+        function handleBtnEditClick(event) {
+             const tr = event.target.closest('tr');
+             const userId = tr.firstElementChild.textContent;
+             const firstName = tr.children[1].textContent;
+             const lastName = tr.children[2].textContent;
+             const age = tr.children[3].textContent;
+             const email = tr.children[4].textContent;
+             const roles = tr.children[5].textContent.split(" ");
+
+             editUserForm.querySelector('[name="id"]').value = userId;
+             editUserForm.querySelector('[name="name"]').value = firstName;
+             editUserForm.querySelector('[name="lastName"]').value = lastName;
+             editUserForm.querySelector('[name="age"]').value = age;
+             editUserForm.querySelector('[name="email"]').value = email;
+             editUserForm.querySelector('[name="roles"]').replaceChildren();
+             roles.forEach(role => {
+                 const newOption = document.createElement('option');
+                 newOption.textContent = role;
+                 newOption.selected = true;
+                 editUserForm.querySelector('[name="roles"]').appendChild(newOption);
+             });
+             editUserModal.show();
+         }
+
+         usersTable.addEventListener('click', (event) => {
+             if (event.target.matches('.btn-edit')) {  // Только на кнопках
+                 handleBtnEditClick(event);
+             }
+         })
+
+         function getEditUserFormData() {
+             formData = new FormData(editUserForm);
+             userData = Object.fromEntries(formData);
+             userData['roles'] = []
+             formData.forEach((value,key,form) => {
+                 if (key == 'roles') {
+                     userData['roles'].push(value);
+                 }
+             })
+             userData['id'] = editUserForm.querySelector('[name="id"]').value
+             console.log(userData)
+             return userData;
+         }
+
+         confirmEditUserBtn.addEventListener('click', async (event) => {
+             event.preventDefault();
+             const userNewData = getEditUserFormData();
+             const response = await fetch('/api/admin/user', {
+                 method: 'PUT',
+                 headers: {
+                     'Content-Type': 'application/json'
+                 },
+                 body: JSON.stringify(userNewData)
+             });
+
+             if (!response.ok) {
+                 alert("Ошибка! Пользователь не удален")
+                 throw new Error('Ошибка при удалении')
+             }
+
+             const responseData = await response.json();
+
+             const rows = usersTable.querySelector('tbody').querySelectorAll("tr");
+             var desiredRow = null;
+             for (const row of rows) {
+                 if (row.querySelector('td').textContent.trim() === String(responseData.id)) {
+                     desiredRow = row;
+                     break;
+                 }
+             }
+
+             const roles = responseData.roles.join(" ");
+             desiredRow.innerHTML = `
+             <tr>
+                 <td>${responseData.id}</td>
+                 <td>${responseData.name}</td>
+                 <td>${responseData.lastName}</td>
+                 <td>${responseData.age}</td>
+                 <td>${responseData.email}</td>
+                 <td>${roles}</td>
+                 <td><button class="btn btn-sm btn-edit">Edit</button></td>
+                 <td><button class="btn btn-sm btn-delete" data-bs-toggle="modal">Delete</button></td>
+             </tr>
+             `
+             editUserModal.hide();
+         })
+
+        // const addUserForm = document.getElementById('add-user-form')
+        // const usersTabBtn = document.getElementById('users-tab')
+        // const newUserTabBtn = document.getElementById('new-user-tab')
+        // const usersTable = document.getElementById('users-table')
+        // const newUserForm = document.getElementById('new-user')
+        //
+        // const userEditButtons = document.querySelectorAll('.btn-edit')
+        // const userDeleteButtons = document.querySelectorAll('.btn-delete')
+        //
+        // const confirmDeleteUserForm = document.getElementById('confirm-remove-user-form')
+        // const confirmDeleteUserBtn = document.getElementById('confirm-delete-user-btn')
+        // const confirmDeleteUserModalElement = document.getElementById('confirm-delete-user-modal')
+        // const confirmDeleteUserModal = new bootstrap.Modal(confirmDeleteUserModalElement)
+        //
+        // const editUserForm = document.getElementById('edit-user-form')
+        // const confirmEditUserBtn = document.getElementById('confirm-edit-user-btn')
+        // const editUserModalElement = document.getElementById('edit-user-modal')
+        // const editUserModal = new bootstrap.Modal(editUserModalElement)
+        //
+
+        //
+        // async function addUser(userData) {
+        //     try {
+        //         const response = await fetch('/admin/add/user', {
+        //             method: 'POST',
+        //             headers: {
+        //                 'Content-Type': 'application/json'
+        //             },
+        //             body: JSON.stringify(userData)
+        //         });
+        //
+        //         if (!response.ok) {
+        //             alert("Ошибка! Пользователь не добавлен")
+        //             throw new Error('Ошибка при создании')
+        //         }
+        //
+        //         newUserTabBtn.classList.remove('active')
+        //         newUserTabBtn.setAttribute('aria-selected', 'false')
+        //         usersTabBtn.classList.add('active')
+        //         usersTabBtn.setAttribute('aria-selected', 'true')
+        //         newUserForm.classList.remove('active', 'show')
+        //         usersTable.classList.add('active', 'show')
+        //         location.reload(true);
+        //
+        //     } catch (error) {
+        //         console.log(error);
+        //     }
+        // }
+        //
+        // addUserForm.addEventListener('submit', async (event) => {
+        //     event.preventDefault();
+        //     userData = getAddUserFormData();
+        //     await addUser(userData);
+        // })
+        //
+        // async function removeUser(userId) {
+        //     try {
+        //
+        //         const formData = new FormData();
+        //         formData.append('id', userId.trim());
+        //
+        //         const response = await fetch('/admin/remove/user', {
+        //             method: 'POST',
+        //             body: formData
+        //         });
+        //
+        //         if (!response.ok) {
+        //             alert("Ошибка! Пользователь не удален")
+        //             throw new Error('Ошибка при удалении')
+        //         }
+        //
+        //         const rows = usersTable.querySelector('tbody').querySelectorAll("tr");
+        //         for (const row of rows) {
+        //             const cells = row.querySelector('td');
+        //             for (const cell of cells) {
+        //                 if (cell.textContent().trim() === userId) {
+        //                     userTr.remove();
+        //                 }
+        //             }
+        //         }
+        //
+        //     } catch (error) {
+        //         console.log(error)
+        //     }
+        // }
+        //
+        // function copyFormData(source, target) {
+        //     for (let [key, value] of source.entries()) {
+        //         target.append(key, value);
+        //     }
+        // }
+        //
+        // userDeleteButtons.forEach(button => {
+        //     button.addEventListener('click', async (event) => {
+        //         const tr = event.target.closest('tr');
+        //         const userId = tr.firstElementChild.textContent;
+        //         confirmDeleteUserForm.setAttribute("userId", userId)
+        //         const firstName = tr.children[1].textContent;
+        //         const lastName = tr.children[2].textContent;
+        //         const age = tr.children[3].textContent;
+        //         const email = tr.children[4].textContent;
+        //         const roles = tr.children[5].textContent.split(" ");
+        //
+        //         confirmDeleteUserForm.querySelector('[name="firstName"]').value = firstName;
+        //         confirmDeleteUserForm.querySelector('[name="lastName"]').value = lastName;
+        //         confirmDeleteUserForm.querySelector('[name="age"]').value = age;
+        //         confirmDeleteUserForm.querySelector('[name="email"]').value = email;
+        //         confirmDeleteUserForm.querySelector('[name="roles"]').replaceChildren();
+        //         roles.forEach(role => {
+        //             const newOption = document.createElement('option');
+        //             newOption.textContent = role;
+        //             confirmDeleteUserForm.querySelector('[name="roles"]').appendChild(newOption);
+        //         });
+        //         confirmDeleteUserModal.show();
+        //     })
+        // })
+        //
+        // confirmDeleteUserModalElement.addEventListener('hidden.bs.modal', function(event) {
+        //     confirmDeleteUserForm.reset();
+        //     console.log("Форма должна быть очищена")
+        // });
+        //
+        // confirmDeleteUserBtn.addEventListener('click', async (event) => {
+        //     event.preventDefault();
+        //     const userId = confirmDeleteUserForm.getAttribute('userId');
+        //     await removeUser(userId);
+        //     confirmDeleteUserModal.hide();
+        //     location.reload(true);
+        // })
+        //
+        // function handleBtnEditClick(event) {
+        //     const tr = event.target.closest('tr');
+        //     const userId = tr.firstElementChild.textContent;
+        //     const firstName = tr.children[1].textContent;
+        //     const lastName = tr.children[2].textContent;
+        //     const age = tr.children[3].textContent;
+        //     const email = tr.children[4].textContent;
+        //     const roles = tr.children[5].textContent.split(" ");
+        //
+        //     editUserForm.querySelector('[name="id"]').value = userId;
+        //     editUserForm.querySelector('[name="name"]').value = firstName;
+        //     editUserForm.querySelector('[name="lastName"]').value = lastName;
+        //     editUserForm.querySelector('[name="age"]').value = age;
+        //     editUserForm.querySelector('[name="email"]').value = email;
+        //     editUserForm.querySelector('[name="roles"]').replaceChildren();
+        //     roles.forEach(role => {
+        //         const newOption = document.createElement('option');
+        //         newOption.textContent = role;
+        //         newOption.selected = true;
+        //         editUserForm.querySelector('[name="roles"]').appendChild(newOption);
+        //     });
+        //     editUserModal.show();
+        // }
+        //
+        // usersTable.addEventListener('click', (event) => {
+        //     if (event.target.matches('.btn-edit')) {  // Только на кнопках
+        //         handleBtnEditClick(event);
+        //     }
+        // })
+        //
+        // function getEditUserFormData() {
+        //     formData = new FormData(editUserForm);
+        //     userData = Object.fromEntries(formData);
+        //     userData['roles'] = []
+        //     formData.forEach((value,key,form) => {
+        //         if (key == 'roles') {
+        //             userData['roles'].push(value);
+        //         }
+        //     })
+        //     userData['id'] = editUserForm.querySelector('[name="id"]').value
+        //     console.log(userData)
+        //     return userData;
+        // }
+        //
+        // confirmEditUserBtn.addEventListener('click', async (event) => {
+        //     event.preventDefault();
+        //     const userNewData = getEditUserFormData();
+        //     const response = await fetch('/admin/update/user', {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json'
+        //         },
+        //         body: JSON.stringify(userNewData)
+        //     });
+        //
+        //     if (!response.ok) {
+        //         alert("Ошибка! Пользователь не удален")
+        //         throw new Error('Ошибка при удалении')
+        //     }
+        //
+        //     const responseData = await response.json();
+        //
+        //     const rows = usersTable.querySelector('tbody').querySelectorAll("tr");
+        //     var desiredRow = null;
+        //     for (const row of rows) {
+        //         if (row.querySelector('td').textContent.trim() === String(responseData.id)) {
+        //             desiredRow = row;
+        //             break;
+        //         }
+        //     }
+        //
+        //     const roles = responseData.roles.join(" ");
+        //     desiredRow.innerHTML = `
+        //     <tr>
+        //         <td>${responseData.id}</td>
+        //         <td>${responseData.name}</td>
+        //         <td>${responseData.lastName}</td>
+        //         <td>${responseData.age}</td>
+        //         <td>${responseData.email}</td>
+        //         <td>${roles}</td>
+        //         <td><button class="btn btn-sm btn-edit">Edit</button></td>
+        //         <td><button class="btn btn-sm btn-delete" data-bs-toggle="modal">Delete</button></td>
+        //     </tr>
+        //     `
+        //     editUserModal.hide();
+        //     location.reload();
+        // })
+
+    </script>
+</th:block>
+
+
+</body>
+</html>

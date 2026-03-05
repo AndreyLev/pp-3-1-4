@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<th:block th:fragment="sidebar">
+    <div class="col-md-2 sidebar p-0">
+        <nav class="nav flex-column mt-3">
+            <a sec:authorize="hasRole('ADMIN')" id="a-admin" class="nav-link" href="/admin">Admin</a>
+            <a sec:authorize="hasRole('USER')" id="a-user" class="nav-link" href="/user">User</a>
+        </nav>
+    </div>
+
+    <script>
+        const url = window.location.href;
+        console.log(url);
+        if (url.includes('admin')) {
+            document.getElementById('a-admin').classList.add('active');
+        }
+        if (url.includes('user')) {
+            document.getElementById('a-user').classList.add('active');
+        }
+    </script>
+</th:block>
+
+</body>
+</html>

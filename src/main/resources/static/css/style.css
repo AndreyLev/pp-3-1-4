@@ -1,0 +1,54 @@
+body { background-color: #f8f9fa; }
+
+.top-header {
+    background-color: #343a40;
+    color: white;
+    padding: 10px 20px;
+}
+
+.sidebar {
+    min-height: calc(100vh - 60px);
+    background-color: white;
+    border-right: 1px solid #dee2e6;
+}
+.sidebar .nav-link {
+    color: #333;
+    padding: 10px 20px;
+    border-radius: 0;
+}
+.sidebar .nav-link.active {
+    background-color: #007bff;
+    color: white;
+}
+.main-content { padding: 20px; }
+.btn-edit {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+    color: white;
+}
+.btn-delete {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+.table-container, .form-container {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 20px;
+}
+.form-control-highlight {
+    background-color: #ffeeba;
+    border-color: #ffeeba;
+}
+.centered-form {
+    max-width: 450px;
+    margin: 0 auto;
+}
+.btn-add {
+    background-color: #198754;
+    border-color: #198754;
+    color: white;
+    width: 100%;
+    margin-top: 15px;
+}

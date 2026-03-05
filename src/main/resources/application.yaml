@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: pp-3-1-1
+
+  datasource:
+    url: "jdbc:mysql://localhost:3306/users"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: "root"
+    password: "12345678"
+
+  jpa:
+    show-sql: false
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: create
+
+#logging:
+#  level:
+#    ROOT: INFO
+#    academy.kata.abalashov.pp_3_1_1: DEBUG
+#    org.springframework.orm.jpa: DEBUG
+#    org.hibernate: DEBUG
+#    org.hibernate.SQL: DEBUG
+#    org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # параметры SQL

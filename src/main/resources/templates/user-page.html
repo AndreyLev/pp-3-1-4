@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base-layout :: layout(~{::title}, ~{::main-content})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin panel</title>
+</head>
+<body>
+
+
+<th:block th:fragment="main-content">
+    <!-- Main Content -->
+    <div class="col-md-10 main-content">
+        <h1 class="mb-4">User information page</h1>
+
+        <div class="table-container">
+            <h5 class="mb-3">About user</h5>
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Age</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+                </thead>
+                <tbody id="user-tbody">
+<!--                <tr>-->
+<!--                    <td th:text="${user.id}"></td>-->
+<!--                    <td th:text="${user.name}"></td>-->
+<!--                    <td th:text="${user.lastName}"></td>-->
+<!--                    <td th:text="${user.age}"></td>-->
+<!--                    <td th:text="${user.email}"></td>-->
+<!--                    <td th:text="${user.getRolesString()}"></td>-->
+<!--                </tr>-->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+
+        const userTbody = document.getElementById('user-tbody');
+
+        async function getUserInfo() {
+            try {
+                const response = await fetch("/api/user");
+                if (!response.ok) {
+                    const msg = 'Ошибка получения данных';
+                    alert(msg);
+                    throw new Error(msg);
+                }
+                return await response.json();
+
+            } catch (error) {
+                console.log(error);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async (event) => {
+            const user = await getUserInfo();
+            const roles = user.roles.join(' ');
+            userTbody.innerHTML =
+                `
+                <tr th:fragment="userRow(user)">
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.lastName}</td>
+                    <td>${user.age}</td>
+                    <td>${user.email}</td>
+                    <td>${roles}</td>
+                </tr>
+                `
+        });
+    </script>
+
+</th:block>
+
+</body>
+</html>
